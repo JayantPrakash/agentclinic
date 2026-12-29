@@ -1,0 +1,47 @@
+.layout {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow-wrap: anywhere;
+}
+
+.header,
+.footer {
+  padding: 1.25rem max(1.5rem, calc((100% - 64rem) / 2));
+}
+
+.header {
+  border-bottom: 1px solid #d4d4d4;
+}
+
+.brand {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.main {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: 42rem;
+  margin-inline: auto;
+  padding: 4rem 1.5rem;
+  line-height: 1.625;
+}
+
+.footer {
+  border-top: 1px solid #d4d4d4;
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.footer p {
+  margin: 0;
+}
+
+@media (min-width: 40rem) {
+  .main {
+    padding-block: 6rem;
+  }
+}
