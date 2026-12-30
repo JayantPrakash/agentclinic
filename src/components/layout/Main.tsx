@@ -4,5 +4,5 @@ import styles from "./MainLayout.module.css";
 export default function Main({
   children,
 }: Readonly<{ children: ReactNode }>) {
-  return <main className={styles.main}>{children}</main>;
+  return <main id="main-content" tabIndex={-1} className={styles.main}>{children}</main>;
 }

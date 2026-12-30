@@ -1,49 +1,110 @@
 # AgentClinic technical constitution
 
-## Framework recommendation
+## Technical direction
 
-Use **Next.js with the App Router, React, and a TypeScript backend running on Node.js**. Start with one application and one repository so the public site and future server capabilities share a straightforward development and deployment workflow.
+Keep one Next.js App Router application with React, strict TypeScript, and a
+Node.js server runtime. Use the existing repository and tooling for the local
+demo described in [mission.md](mission.md). Preserve the current public site
+while adding only the infrastructure required by [the roadmap](roadmap.md).
 
-Next.js supports TypeScript and server HTTP endpoints through Route Handlers. That makes it a suitable initial framework for this website and its anticipated request/response backend. See the official [App Router documentation](https://nextjs.org/docs/app) and [Route Handler documentation](https://nextjs.org/docs/app/getting-started/route-handlers).
-
-Keep business rules in server-side TypeScript modules, separate from route handlers and UI components. Revisit the architecture if future requirements introduce long-running jobs or independently deployed services; the [Next.js backend guide](https://nextjs.org/docs/app/guides/backend-for-frontend) describes the scope of its backend capabilities.
+Read the relevant installed guides in `node_modules/next/dist/docs/` before
+writing Next.js code. Use the package manifest and lockfile as the source of
+truth for installed versions and runtime compatibility.
 
 ## Stack decisions
 
-| Area | Direction | When to introduce |
+| Area | Decision | Current status / introduction |
 | --- | --- | --- |
-| Language | TypeScript with strict type checking for application and backend code | Initial scaffold |
-| Runtime | A supported Node.js LTS release compatible with the selected Next.js version | Initial scaffold |
-| Framework | Next.js App Router; Node.js runtime for backend routes | Initial scaffold |
-| Interface | React with semantic HTML and Tailwind CSS | Initial scaffold |
-| Dependencies | npm with a committed lockfile | Initial scaffold |
-| Persistent storage | SQLite with Prisma for schema, migrations, and database access | First capability that needs persistence |
-| Input validation | Zod at server input boundaries | First capability accepting input |
-| Automated checks | Type checking, ESLint, and a production build | Initial scaffold |
-| Behavior tests | Vitest for business rules; Playwright for critical browser journeys | When those behaviors exist |
+| Framework | Next.js App Router and React | Installed and used by the public site. |
+| Language and server runtime | Strict TypeScript; Node.js for backend work | Installed. Preserve manifest Node.js/npm requirements and `.nvmrc`. |
+| Interface | Semantic HTML, Tailwind CSS, and CSS Modules; shared layout components | Installed. Extend the existing responsive visual language. |
+| Dependencies | npm with a tracked lockfile and the existing registry configuration | In use; document registry access needed for installation. |
+| Persistence | SQLite | Confirmed for feedback; introduce with the feedback persistence phase. |
+| Database access and migrations | Prisma | Confirmed; not installed yet. Select a compatible version when implementing persistence. |
+| Runtime input validation | Zod | Confirmed; not installed yet. Introduce at the feedback server boundary. |
+| Unit and integration tests | Vitest with React Testing Library and jsdom | Installed; use temporary databases for persistence tests when introduced. |
+| Browser journey tests | Playwright, separate from the ordinary validation pipeline | Installed; engine results supplement named-browser checks. |
+| Local quality gate | Type checking, zero-warning ESLint, Vitest, and production build | Available through `npm run validate`. |
+| Review and location content | Curated fictional content and a local illustrated map | Planned; no review-submission service or external map provider is needed. |
 
-TypeScript for the backend and SQLite for persistent storage are confirmed by the user. The framework and supporting tools are the recommended baseline. Select compatible stable versions during scaffolding and record them in the package manifest and lockfile.
+The current framework is Next.js 16.5.3. ESLint 9.39.5 and
+`eslint-config-next` 16.5.3 are pinned for the current plugin peer dependencies;
+npm reports that this ESLint release is unsupported upstream. Track a compatible
+lint-toolchain migration separately rather than forcing peer resolution or
+weakening lint rules during unrelated feature work.
 
-## Architecture rules
+## Architecture and data rules
 
-- Keep application code under `src/`; use `src/app/` for routes and layouts. Add shared UI and server modules as needed.
-- Use server rendering where appropriate; add client components for interactions that need browser state or APIs.
-- Keep database access, credentials, and privileged operations on the server.
-- Validate incoming data on the server. TypeScript types alone do not validate runtime input.
-- Add database changes through versioned migrations when persistence is introduced.
-- Introduce authentication and server-enforced authorization with the first private capability. Select the authentication library and identity model in that phase; a dashboard's visibility must not be its only access control.
-- If booking is prioritized later, define time-zone handling, availability, and transaction rules before accepting appointments.
+- Keep application code under `src/`, routes/layouts under `src/app/`, and
+  server business rules separate from UI components and HTTP boundaries.
+- Keep SQLite/Prisma access on the server. Implement feedback through a small
+  server-only service, with its Route Handler or Server Action boundary chosen
+  in the feature specification.
+- Validate feedback with Zod on the server, including agreed field lengths and
+  required values. Client validation supports usability; TypeScript types and
+  client checks do not replace runtime server validation.
+- Report submission success only after the database write succeeds. Define
+  pending, validation-error, storage-failure, and retry behavior in the feature spec.
+- Add schema changes through versioned Prisma migrations. Document local database
+  creation, configuration, and test setup when persistence is introduced.
+- Keep development database files, secrets, and generated artifacts out of Git.
+  Add placeholder configuration to an example environment file when needed.
+- Store only the fields agreed for the feedback feature. Keep submitted feedback
+  server-side; do not add a public feedback-listing endpoint. Private staff access
+  requires a separately scoped authentication and server-enforced authorization design.
+- Keep curated reviews in maintained local content unless a later requirement
+  justifies persistence. Present the About address/map as fiction and keep the
+  map understandable through accompanying text as well as its visual.
 
-## Quality expectations
+## Automated validation
 
-- Use responsive layouts and keyboard-operable controls with visible focus, clear labels, and readable contrast.
-- Start browser verification with current stable Chrome, Firefox, Safari, and Edge, including a narrow mobile viewport. Record the versions exercised at release time.
-- Provide meaningful loading, empty, success, and error states as each interaction is introduced.
-- Test behavior in proportion to its impact. Prioritize persistence, permissions, and booking conflicts when those features exist.
-- Keep local setup reproducible. Document required commands and environment variables; commit an example environment file with placeholders when configuration is needed.
+| Command | Contract |
+| --- | --- |
+| `npm run typecheck` | Generate Next.js route types, then run strict `tsc --noEmit`; work without a prior dev session or build. |
+| `npm run lint` | Run ESLint over maintained application, test, and configuration code with zero allowed warnings. |
+| `npm test` | Run the non-watch Vitest suite; failing tests and an empty suite must fail. |
+| `npm run build` | Create a production build with build-time checks enabled. |
+| `npm run validate` | Run typecheck → lint → Vitest → build sequentially, stopping at the first failure. |
+| `npm run test:browser` | Run Playwright against a locally served production build; document browser installation and run `npm run build` first. |
 
-## Deferred choices
+Use Vitest for business rules, Zod validation, component behavior, and database
+integration. Isolate database tests from demo/user data. Use Playwright for real
+rendered journeys and server/UI integration; jsdom does not establish CSS layout
+or browser navigation behavior. Keep the local gate passing as features grow.
 
-Choose hosting before deployment, based on Node.js support, database connectivity, cost, and operational simplicity. Select authentication, email, background processing, and external services only when an approved capability needs them.
+## Responsive UI requirements
 
-Follow [mission.md](mission.md) for product intent and [roadmap.md](roadmap.md) for implementation order. This document does not require installing the entire future stack immediately.
+- Require responsive design for every page, shared component, and feature from
+  its first UI increment. Include responsive tasks and acceptance checks in each
+  feature specification.
+- Design for narrow screens first, supporting widths from 320 CSS pixels upward.
+  Use flexible containers, bounded reading widths, wrapping text/navigation,
+  responsive spacing, and media that fits its container.
+- Check 320px, 375px, 768px, and 1280px widths and resize between them. Check
+  portrait and landscape, short viewports, and actual 200% browser zoom from a
+  1280px-wide viewport. Keep native zoom enabled.
+- Preserve content, implemented actions, logical focus order, and vertical access
+  to the whole page. No page-level horizontal scrolling, clipping, overlap, or
+  inaccessible controls is acceptable. Document any genuinely necessary local
+  scrolling for two-dimensional content in the relevant feature spec.
+- Use semantic HTML, keyboard-operable controls, visible focus, readable contrast,
+  clear field labels/errors, and meaningful pending/success/failure states.
+  Essential content and actions must work without hover.
+- Require actual Chrome, Firefox, Safari, and Edge evidence before merging UI
+  work. Record browser/version, operating system, viewport dimensions, zoom,
+  keyboard results, and observations. Chromium/WebKit engine results alone do
+  not establish Chrome/Edge/Safari acceptance, and a narrow viewport does not
+  establish native browser zoom behavior.
+- Keep unavailable browser checks pending. For work without rendering changes,
+  record that applicability explicitly and carry forward outstanding UI evidence.
+
+## Decisions to make when needed
+
+Select Prisma/Zod versions, feedback fields, local database configuration, and
+data retention in the feedback feature specification. Define fictional review
+and location content in their respective feature specs. Do not install the whole
+future stack merely because this constitution names it.
+
+Hosting, public deployment, email, external map services, CI, authentication, and
+background jobs are separate scope decisions. The current goal is a reproducible
+local demo. Keep the changelog workflow manually invoked before merging.

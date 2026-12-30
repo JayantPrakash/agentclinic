@@ -1,5 +1,6 @@
 .layout {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto;
   min-height: 100vh;
   min-height: 100svh;
@@ -8,40 +9,100 @@
 
 .header,
 .footer {
-  padding: 1.25rem max(1.5rem, calc((100% - 64rem) / 2));
+  padding-inline: max(var(--page-gutter), calc((100% - var(--page-width)) / 2));
 }
 
 .header {
-  border-bottom: 1px solid #d4d4d4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.skipLink {
+  position: fixed;
+  z-index: 10;
+  inset-block-start: 1rem;
+  inset-inline-start: 1rem;
+  max-width: calc(100% - 2rem);
+  padding: 0.75rem 1rem;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  clip-path: inset(50%);
+}
+
+.skipLink:focus {
+  clip-path: none;
 }
 
 .brand {
-  font-size: 1.125rem;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding-block: 0.25rem;
+  color: var(--color-ink);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: bold;
+  line-height: 1.2;
+  letter-spacing: -0.06em;
+  text-decoration: none;
+}
+
+.brandMark {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1.5rem;
+  font-weight: normal;
+  letter-spacing: 0;
+}
+
+.navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  font-size: 0.875rem;
+}
+
+.navigation a,
+.footer a {
+  display: inline-block;
+  padding-block: 0.6rem;
+  color: inherit;
 }
 
 .main {
-  box-sizing: border-box;
   width: 100%;
   min-width: 0;
-  max-width: 42rem;
+  max-width: calc(var(--page-width) + 2 * var(--page-gutter));
   margin-inline: auto;
-  padding: 4rem 1.5rem;
-  line-height: 1.625;
+  padding-inline: var(--page-gutter);
 }
 
 .footer {
-  border-top: 1px solid #d4d4d4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  padding-block: 1.5rem;
+  border-top: 1px solid var(--color-line);
+  color: var(--color-muted);
   font-size: 0.875rem;
-  line-height: 1.5;
 }
 
 .footer p {
   margin: 0;
-}
-
-@media (min-width: 40rem) {
-  .main {
-    padding-block: 6rem;
-  }
 }
