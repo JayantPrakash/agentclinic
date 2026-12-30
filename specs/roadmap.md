@@ -1,60 +1,96 @@
 # AgentClinic roadmap
 
-## Working agreement
+## Source and working agreement
 
-Deliver small phases with an observable result. Finish the completion check for the current phase before beginning the next. Split any phase further if it becomes difficult to review as one change.
+Follow [TODO.md](../TODO.md) for priority: **Now — feedback form; Next — customer
+reviews, then an About us page with an address and map**. Follow
+[mission.md](mission.md) for the fictional demo audience and
+[tech-stack.md](tech-stack.md) for the technical and quality rules.
 
-The current focus is the foundation and public identity. Ailment and therapy catalogs, booking, and agent/staff dashboards remain future direction; they are not the current implementation focus or a committed first-release bundle.
+Deliver very small phases with observable outcomes. Finish and verify the
+current phase before expanding it. Split a phase further if it becomes difficult
+to explain or review as one change. The phases below are planned work, not
+completion claims.
 
-## Foundation sequence
+## Existing baseline
+
+The repository already contains the responsive public page, shared layout,
+in-page navigation, local illustration, Vitest and Playwright suites, and local
+typecheck/lint/test/build commands. Extend that foundation rather than resuming
+the old scaffold sequence. Feedback persistence, customer reviews, and a dedicated
+About/location page are not implemented.
+
+Outstanding actual-browser/zoom evidence remains a verification obligation;
+existing engine tests and source code must not be treated as proof that the
+four-browser gate has passed.
+
+## Now: feedback form
 
 | Phase | Small increment | Complete when |
 | --- | --- | --- |
-| 0 | Establish the constitution | Mission, stack recommendation, and implementation order are documented in `specs/`. |
-| 1 — Complete | Scaffold the application | A minimal Next.js app using TypeScript runs locally, with setup commands recorded in the README. |
-| 2 | Add repeatable checks | Type checking, linting, and a production build pass through documented commands. |
-| 3 | Define visual primitives | Typography, colors, spacing, focus styling, and a small set of reusable controls form a consistent visual sample. |
-| 4 | Build the public page structure | A responsive page shell with a clear heading, content areas, and navigation works at wide and narrow widths. |
-| 5 | Add AgentClinic's identity | Concise copy introduces the fictional clinic and its personality; visible actions match implemented behavior. |
-| 6 | Verify the foundation | Keyboard access, readability, layout, and browser rendering are checked against the targets in `tech-stack.md`; observed issues are resolved. |
-| 7 | Select one next capability | Its user, intended outcome, scope, and acceptance criteria are recorded before feature implementation begins. |
+| 1 | Specify the feedback contract | The intended visitor, form fields and limits, success meaning, retention, and acceptance cases are documented in a feature spec. |
+| 2 | Add local feedback persistence | Prisma and SQLite are configured; a versioned migration creates the agreed schema; an isolated test can write and read a record. Local setup is documented. |
+| 3 | Accept validated feedback on the server | A Zod-validated server operation saves valid submissions, rejects invalid input without a write, and returns a truthful failure when storage fails. |
+| 4 | Connect an accessible feedback form | A reachable, labeled form submits to that operation and provides pending, saved, validation-error, and failure/retry states without losing user input unnecessarily. |
+| 5 | Verify the feedback demo | Vitest covers validation and persistence; a browser journey verifies invalid and saved submissions and failure recovery; local validation and applicable four-browser responsive checks pass with recorded evidence. |
 
-## Current implementation status
+Feedback remains the current feature until its end-to-end acceptance passes.
+Successful submission means the feedback is persisted in SQLite. An email
+integration, public feedback listing, and a staff dashboard are outside this flow.
 
-Phase 0 is documented. Phase 1 is marked complete at the user's request on
-2026-12-28. The scaffold, shared header/main/footer layout, setup documentation,
-dependencies, and lockfile are implemented. Clean offline installation and a
-one-off TypeScript check passed.
+The feedback contract is now specified on branch `feature/feedback-form` in
+[requirements.md](2026-12-29-feedback-form/requirements.md). Its
+[numbered plan](2026-12-29-feedback-form/plan.md) maps phases 1–5, and
+[validation.md](2026-12-29-feedback-form/validation.md) defines the merge gate.
+The agreed scope is an anonymous message on `/feedback`, retained in SQLite
+across restarts until an explicit developer reset. Implementation phases 2–5
+and feedback validation remain pending.
 
-Local/browser acceptance checks and Git integration remain outstanding; the
-completion designation records the user's decision, not additional verification.
-This session cannot write `.git` or listen on the development-server port. See the
-[Phase 1 validation record](2026-12-28-scaffold-application/validation.md).
-Phases 2–7 remain future work.
+## Next: curated fictional customer reviews
 
-## After the next capability is selected
+| Phase | Small increment | Complete when |
+| --- | --- | --- |
+| 6 | Define the review content | A small set of original fictional reviews and fictional identities is curated locally; placement, labels, and acceptance criteria are recorded in its feature spec. |
+| 7 | Display the reviews | A public reviews section renders the curated content consistently with the site, with readable responsive cards and a clear fictional-content label. |
+| 8 | Verify the review experience | Content/semantic tests pass; keyboard and four-browser responsive checks show readable, complete content with no implication of real endorsements or a public review-submission service. |
 
-Keep the same small-step approach. Add only the foundations required by that capability, in this order where applicable:
+Use maintained local content for these reviews. Public review submissions,
+moderation tools, user accounts, and rating aggregation require separate decisions.
 
-1. Define the behavior and minimal data contract.
-2. Add persistence and verify a migration, write, and read if storage is required.
-3. Add identity and server-side access rules if private data or staff actions are involved.
-4. Implement one server operation with input validation and failure behavior.
-5. Connect one usable interface flow, including its feedback states.
-6. Verify the flow and relevant failure cases before expanding it.
+## Next: About us, fictional address, and map
 
-## Future candidates
+| Phase | Small increment | Complete when |
+| --- | --- | --- |
+| 9 | Specify the About/location content | The clinic story, page route, fictional address, map concept, navigation, and acceptance criteria are agreed in its feature spec. |
+| 10 | Add the About page and navigation | A dedicated page tells the fictional clinic's story and can be reached from the existing site; navigation and document metadata work. |
+| 11 | Add the fictional address | The agreed address appears as readable, clearly fictional location content at mobile and desktop widths. |
+| 12 | Add the local illustrated map | A responsive local map illustration depicts that fictional location, with accompanying text that explains it without relying on the visual. No map provider or API key is required. |
+| 13 | Verify the About/location journey | Tests, links, metadata, keyboard access, and four-browser responsive/zoom checks pass; the final page and README describe the demo accurately. |
 
-- Agent profiles and agent-facing access.
-- Ailment and therapy discovery.
-- Appointment availability and booking.
-- A minimal agent dashboard.
-- A minimal staff dashboard.
+## Feature workflow and completion
 
-Order these candidates when product priorities are chosen. Add separate small phases at that point rather than starting the whole list together.
+- Before implementing each TODO feature, interview the user about its remaining
+  decisions and create `specs/YYYY-MM-DD-feature-name/` with `requirements.md`,
+  `plan.md`, and `validation.md`. Use numbered task groups and explicit acceptance
+  evidence. The small phases above can be groups within that feature's plan.
+- Keep `npm run validate` passing, including zero ESLint errors/warnings and a
+  nonempty Vitest suite. Add meaningful behavior and integration coverage as each
+  capability appears; use temporary SQLite databases for automated persistence tests.
+- Verify changed browser journeys with Playwright and complete applicable
+  responsive, keyboard, and actual named-browser checks from the technical
+  constitution. Record commands, versions, outcomes, and issues before merge.
+- A blocked or unexecuted check stays pending. Keep implemented, verified, and
+  planned work distinct when updating this roadmap.
+- Update setup instructions when a phase introduces configuration or storage.
+  Invoke the changelog skill manually before merging; no automatic commit, push,
+  deployment, or changelog hook is part of these phases.
 
-## Release preparation
+## Later product direction
 
-Once the intended release scope is agreed and implemented, schedule separate phases for deployment configuration, a staging smoke check, and release verification. Include migration and recovery checks if persistent data exists. Choose hosting and any external services when preparing that work.
+Agent profiles, ailment/therapy catalogs, appointment availability and booking,
+agent dashboards, and staff dashboards remain stakeholder aspirations beyond the
+current TODO sequence. Select one capability and write its feature spec before
+introducing its data model, authentication, or interface.
 
-Use [mission.md](mission.md) to resolve scope questions and [tech-stack.md](tech-stack.md) to guide implementation choices. Update this roadmap as decisions become concrete; listing a phase does not mean it has been completed.
+Hosting, staging, deployment, and public release should be separate small phases
+when requested. Do not infer them from completion of a local demo.
